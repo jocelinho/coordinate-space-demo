@@ -1,278 +1,1099 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coordinate Space Lab · PR 視覺化</title><style>
-  /* ── 配色：靛紫青（2026-07-29 定案）；s1..s5 是圖表資料色，順序固定 ── */
-  :root{
-    --measure:54rem; --bleed:72rem;
-    --face:Georgia,"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;
-    --face-ui:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
-    --bg:#f7f7fc; --surface:#ffffff; --ink:#26273a; --muted:#65677c;
-    --accent:#4f56c4; --accent-2:#0e9488; --accent-soft:rgba(79,86,196,.09);
-    --border:rgba(38,39,58,.13); --code-bg:rgba(38,39,58,.055);
-    --warn:#c8506b; --warn-bg:rgba(200,80,107,.10);
-    --ok:#0f8a5f; --ok-bg:rgba(15,138,95,.10);
-    --tip:#8b5cf6; --tip-bg:rgba(139,92,246,.10);
-    --s1:#4f56c4; --s2:#e0891f; --s3:#0e9488; --s4:#d15b78; --s5:#8b5cf6;
-    --grid:rgba(38,39,58,.09); --axis:rgba(38,39,58,.22);
-    color-scheme:light dark;
-  }
-  @media (prefers-color-scheme:dark){
-    :root{
-      --bg:#15151d; --surface:#1f2130; --ink:#e9e9f4; --muted:rgba(233,233,244,.62);
-      --accent:#949bea; --accent-2:#3ec4b0; --accent-soft:rgba(148,155,234,.15);
-      --border:rgba(233,233,244,.16); --code-bg:rgba(233,233,244,.075);
-      --warn:#e58a9e; --warn-bg:rgba(229,138,158,.14);
-      --ok:#4fc48d; --ok-bg:rgba(79,196,141,.14);
-      --tip:#b092fb; --tip-bg:rgba(176,146,251,.14);
-      --s1:#7f88e8; --s2:#e8a04a; --s3:#3ec4b0; --s4:#e8809a; --s5:#b092fb;
-      --grid:rgba(233,233,244,.10); --axis:rgba(233,233,244,.26);
-    }
-    mark{background:rgba(255,214,10,.26)}
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--face); font-size:17px; line-height:1.88;
-    -webkit-font-smoothing:antialiased; text-wrap:pretty;
-  }
-  main{max-width:var(--measure); margin:0 auto; padding:3.4rem 24px 5rem}
-  /* 圖表／寬表格破欄用 */
-  /* 位移用 position/left，不用 margin-left：figure{margin:1.8rem 0}、
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Coordinate Space Lab · PR 視覺化</title>
+    <style>
+      /* ── 配色：靛紫青（2026-07-29 定案）；s1..s5 是圖表資料色，順序固定 ── */
+      :root {
+        --measure: 54rem;
+        --bleed: 72rem;
+        --face:
+          Georgia, "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+        --face-ui:
+          system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei",
+          sans-serif;
+        --bg: #f7f7fc;
+        --surface: #ffffff;
+        --ink: #26273a;
+        --muted: #65677c;
+        --accent: #4f56c4;
+        --accent-2: #0e9488;
+        --accent-soft: rgba(79, 86, 196, 0.09);
+        --border: rgba(38, 39, 58, 0.13);
+        --code-bg: rgba(38, 39, 58, 0.055);
+        --warn: #c8506b;
+        --warn-bg: rgba(200, 80, 107, 0.1);
+        --ok: #0f8a5f;
+        --ok-bg: rgba(15, 138, 95, 0.1);
+        --tip: #8b5cf6;
+        --tip-bg: rgba(139, 92, 246, 0.1);
+        --s1: #4f56c4;
+        --s2: #e0891f;
+        --s3: #0e9488;
+        --s4: #d15b78;
+        --s5: #8b5cf6;
+        --grid: rgba(38, 39, 58, 0.09);
+        --axis: rgba(38, 39, 58, 0.22);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #15151d;
+          --surface: #1f2130;
+          --ink: #e9e9f4;
+          --muted: rgba(233, 233, 244, 0.62);
+          --accent: #949bea;
+          --accent-2: #3ec4b0;
+          --accent-soft: rgba(148, 155, 234, 0.15);
+          --border: rgba(233, 233, 244, 0.16);
+          --code-bg: rgba(233, 233, 244, 0.075);
+          --warn: #e58a9e;
+          --warn-bg: rgba(229, 138, 158, 0.14);
+          --ok: #4fc48d;
+          --ok-bg: rgba(79, 196, 141, 0.14);
+          --tip: #b092fb;
+          --tip-bg: rgba(176, 146, 251, 0.14);
+          --s1: #7f88e8;
+          --s2: #e8a04a;
+          --s3: #3ec4b0;
+          --s4: #e8809a;
+          --s5: #b092fb;
+          --grid: rgba(233, 233, 244, 0.1);
+          --axis: rgba(233, 233, 244, 0.26);
+        }
+        mark {
+          background: rgba(255, 214, 10, 0.26);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--face);
+        font-size: 17px;
+        line-height: 1.88;
+        -webkit-font-smoothing: antialiased;
+        text-wrap: pretty;
+      }
+      main {
+        max-width: var(--measure);
+        margin: 0 auto;
+        padding: 3.4rem 24px 5rem;
+      }
+      /* 圖表／寬表格破欄用 */
+      /* 位移用 position/left，不用 margin-left：figure{margin:1.8rem 0}、
      .table-wrap{margin:1.3rem 0} 這類 shorthand 排在後面、權重相同，
      會把 margin-left 歸零，破欄就失效（盒子有 72rem 寬卻不左移，撐出畫面）。 */
-  .bleed{width:min(var(--bleed),calc(100vw - 48px)); position:relative;
-    left:calc((var(--measure) - min(var(--bleed),100vw - 48px)) / 2)}
-  @media (max-width:900px){ .bleed{width:100%; left:0} }
+      .bleed {
+        width: min(var(--bleed), calc(100vw - 48px));
+        position: relative;
+        left: calc((var(--measure) - min(var(--bleed), 100vw - 48px)) / 2);
+      }
+      @media (max-width: 900px) {
+        .bleed {
+          width: 100%;
+          left: 0;
+        }
+      }
 
-  /* ── header ── */
-  header{padding:0 0 1.5rem; border-bottom:1px solid var(--border); margin-bottom:2.4rem}
-  /* 純文字 kicker（v1 的樣子）— Jocelin 2026-07-29 說膠囊 pill 不好，別再改回去 */
-  .kicker{font-size:.82rem; letter-spacing:.08em; color:var(--accent); margin:0 0 .6rem}
-  h1{font-size:2.2rem; font-weight:700; line-height:1.22; letter-spacing:-.015em;
-    margin:0 0 .7rem; text-wrap:balance}
-  .subtitle{font-size:1.12rem; color:var(--muted); margin:0 0 1.2rem; line-height:1.65; max-width:42rem}
-  .meta{display:flex; flex-wrap:wrap; gap:.5rem 1.1rem; font-family:var(--face-ui);
-    font-size:.8rem; color:var(--muted); margin:0}
-  .meta span{display:inline-flex; align-items:center; gap:.4em}
-  .meta span+span::before{content:"·"; color:var(--border); margin-right:.7em}
+      /* ── header ── */
+      header {
+        padding: 0 0 1.5rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 2.4rem;
+      }
+      /* 純文字 kicker（v1 的樣子）— Jocelin 2026-07-29 說膠囊 pill 不好，別再改回去 */
+      .kicker {
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        margin: 0 0 0.6rem;
+      }
+      h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        line-height: 1.22;
+        letter-spacing: -0.015em;
+        margin: 0 0 0.7rem;
+        text-wrap: balance;
+      }
+      .subtitle {
+        font-size: 1.12rem;
+        color: var(--muted);
+        margin: 0 0 1.2rem;
+        line-height: 1.65;
+        max-width: 42rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.1rem;
+        font-family: var(--face-ui);
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin: 0;
+      }
+      .meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+      }
+      .meta span + span::before {
+        content: "·";
+        color: var(--border);
+        margin-right: 0.7em;
+      }
 
-  /* ── TL;DR ── */
-  .tldr{background:var(--surface); border:1px solid var(--border); border-radius:14px;
-    padding:1.3rem 1.5rem; margin:0 0 2rem; box-shadow:0 1px 2px rgba(0,0,0,.03)}
-  .tldr .label{font-family:var(--face-ui); font-size:.72rem; font-weight:700; letter-spacing:.1em;
-    color:var(--accent); margin:0 0 .5rem}
-  .tldr p{margin:.35rem 0}
-  .tldr ol{margin:.5rem 0 0; padding-left:1.3em}
+      /* ── TL;DR ── */
+      .tldr {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.3rem 1.5rem;
+        margin: 0 0 2rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      }
+      .tldr .label {
+        font-family: var(--face-ui);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--accent);
+        margin: 0 0 0.5rem;
+      }
+      .tldr p {
+        margin: 0.35rem 0;
+      }
+      .tldr ol {
+        margin: 0.5rem 0 0;
+        padding-left: 1.3em;
+      }
 
-  /* ── headings & text ── */
-  h2{font-size:1.5rem; font-weight:700; line-height:1.38; margin:3rem 0 1rem; letter-spacing:-.01em}
-  h2::before{content:""; display:block; width:2.4rem; height:4px; background:var(--accent);
-    border-radius:2px; margin-bottom:.8rem}
-  h3{font-size:1.12rem; font-weight:700; margin:2rem 0 .55rem}
-  h3::before{content:"▸ "; color:var(--accent-2); font-weight:400}
-  p{margin:.95rem 0}
-  a{color:var(--accent); text-decoration:underline; text-underline-offset:3px;
-    text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
-  a:hover{text-decoration-color:var(--accent)}
-  ul,ol{padding-left:1.5em; margin:.95rem 0}
-  li{margin:.35rem 0} li::marker{color:var(--accent)}
-  hr{border:0; border-top:1px solid var(--border); margin:2.6rem 0}
-  strong{font-weight:700}
-  /* 螢光筆黃（跟 feedback mode 的標註黃同一支色）。深色模式降透明度，
+      /* ── headings & text ── */
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.38;
+        margin: 3rem 0 1rem;
+        letter-spacing: -0.01em;
+      }
+      h2::before {
+        content: "";
+        display: block;
+        width: 2.4rem;
+        height: 4px;
+        background: var(--accent);
+        border-radius: 2px;
+        margin-bottom: 0.8rem;
+      }
+      h3 {
+        font-size: 1.12rem;
+        font-weight: 700;
+        margin: 2rem 0 0.55rem;
+      }
+      h3::before {
+        content: "▸ ";
+        color: var(--accent-2);
+        font-weight: 400;
+      }
+      p {
+        margin: 0.95rem 0;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: color-mix(
+          in srgb,
+          var(--accent) 40%,
+          transparent
+        );
+      }
+      a:hover {
+        text-decoration-color: var(--accent);
+      }
+      ul,
+      ol {
+        padding-left: 1.5em;
+        margin: 0.95rem 0;
+      }
+      li {
+        margin: 0.35rem 0;
+      }
+      li::marker {
+        color: var(--accent);
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 2.6rem 0;
+      }
+      strong {
+        font-weight: 700;
+      }
+      /* 螢光筆黃（跟 feedback mode 的標註黃同一支色）。深色模式降透明度，
      底色仍讀得出黃、字維持淺色。 */
-  mark{background:rgba(255,214,10,.45); color:inherit;
-    padding:.05em .25em; border-radius:4px}
+      mark {
+        background: rgba(255, 214, 10, 0.45);
+        color: inherit;
+        padding: 0.05em 0.25em;
+        border-radius: 4px;
+      }
 
-  /* ── callouts ── */
-  .note,.warn,.ok,.tip{padding:.95rem 1.2rem; border-radius:11px; margin:1.3rem 0}
-  .note{background:var(--accent-soft); border-left:4px solid var(--accent)}
-  .warn{background:var(--warn-bg); border-left:4px solid var(--warn)}
-  .ok{background:var(--ok-bg); border-left:4px solid var(--ok)}
-  .tip{background:var(--tip-bg); border-left:4px solid var(--tip)}
-  .note>p,.warn>p,.ok>p,.tip>p{margin:.2rem 0}
-  .callout-label{font-family:var(--face-ui); font-size:.74rem; font-weight:700; letter-spacing:.08em}
-  .note .callout-label{color:var(--accent)} .warn .callout-label{color:var(--warn)}
-  .ok .callout-label{color:var(--ok)} .tip .callout-label{color:var(--tip)}
+      /* ── callouts ── */
+      .note,
+      .warn,
+      .ok,
+      .tip {
+        padding: 0.95rem 1.2rem;
+        border-radius: 11px;
+        margin: 1.3rem 0;
+      }
+      .note {
+        background: var(--accent-soft);
+        border-left: 4px solid var(--accent);
+      }
+      .warn {
+        background: var(--warn-bg);
+        border-left: 4px solid var(--warn);
+      }
+      .ok {
+        background: var(--ok-bg);
+        border-left: 4px solid var(--ok);
+      }
+      .tip {
+        background: var(--tip-bg);
+        border-left: 4px solid var(--tip);
+      }
+      .note > p,
+      .warn > p,
+      .ok > p,
+      .tip > p {
+        margin: 0.2rem 0;
+      }
+      .callout-label {
+        font-family: var(--face-ui);
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      .note .callout-label {
+        color: var(--accent);
+      }
+      .warn .callout-label {
+        color: var(--warn);
+      }
+      .ok .callout-label {
+        color: var(--ok);
+      }
+      .tip .callout-label {
+        color: var(--tip);
+      }
 
-  /* ── table ── */
-  .table-wrap{overflow-x:auto; margin:1.3rem 0}
-  table{border-collapse:collapse; width:100%; font-family:var(--face-ui);
-    font-size:.9rem; line-height:1.6}
-  th{text-align:left; font-weight:700; font-size:.78rem; letter-spacing:.04em;
-    color:var(--muted); border-bottom:2px solid var(--axis); padding:.5rem .7rem}
-  td{border-bottom:1px solid var(--border); padding:.6rem .7rem; vertical-align:middle}
-  tr:hover td{background:var(--accent-soft)}
-  .num{text-align:right; font-variant-numeric:tabular-nums}
-  .pill{display:inline-block; font-size:.72rem; font-weight:700; padding:.15em .55em;
-    border-radius:6px; background:var(--accent-soft); color:var(--accent)}
-  .pill.w{background:var(--warn-bg); color:var(--warn)}
-  .pill.g{background:var(--ok-bg); color:var(--ok)}
+      /* ── table ── */
+      .table-wrap {
+        overflow-x: auto;
+        margin: 1.3rem 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-family: var(--face-ui);
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      th {
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        border-bottom: 2px solid var(--axis);
+        padding: 0.5rem 0.7rem;
+      }
+      td {
+        border-bottom: 1px solid var(--border);
+        padding: 0.6rem 0.7rem;
+        vertical-align: middle;
+      }
+      tr:hover td {
+        background: var(--accent-soft);
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .pill {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.15em 0.55em;
+        border-radius: 6px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .pill.w {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .pill.g {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
 
-  /* ── quote / code ── */
-  blockquote{margin:1.5rem 0; padding:.3rem 0 .3rem 1.3rem; border-left:4px solid var(--accent-2);
-    color:var(--muted); font-style:italic}
-  code{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:.86em;
-    background:var(--code-bg); padding:.12em .38em; border-radius:5px}
-  pre{background:var(--code-bg); border:1px solid var(--border); border-radius:11px;
-    padding:1rem 1.2rem; overflow-x:auto; line-height:1.6; margin:1.3rem 0}
-  pre code{background:none; padding:0; font-size:.85rem}
+      /* ── quote / code ── */
+      blockquote {
+        margin: 1.5rem 0;
+        padding: 0.3rem 0 0.3rem 1.3rem;
+        border-left: 4px solid var(--accent-2);
+        color: var(--muted);
+        font-style: italic;
+      }
+      code {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.86em;
+        background: var(--code-bg);
+        padding: 0.12em 0.38em;
+        border-radius: 5px;
+      }
+      pre {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 1rem 1.2rem;
+        overflow-x: auto;
+        line-height: 1.6;
+        margin: 1.3rem 0;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        font-size: 0.85rem;
+      }
 
-  /* ── 圖表元件庫 ── */
-  figure{margin:1.8rem 0}
-  img{max-width:100%; border-radius:10px}
-  .fig-title{font-family:var(--face-ui); font-size:.95rem; font-weight:700; margin:0 0 .15rem}
-  .fig-sub{font-family:var(--face-ui); font-size:.8rem; color:var(--muted); margin:0 0 .9rem}
-  figcaption{font-family:var(--face-ui); font-size:.78rem; color:var(--muted); margin-top:.6rem}
-  .panel{background:var(--surface); border:1px solid var(--border); border-radius:14px;
-    padding:1.2rem 1.4rem}
-  .legend{display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; font-family:var(--face-ui);
-    font-size:.78rem; color:var(--muted); margin:.8rem 0 0}
-  .legend i{display:inline-block; width:.7em; height:.7em; border-radius:3px; margin-right:.4em}
+      /* ── 圖表元件庫 ── */
+      figure {
+        margin: 1.8rem 0;
+      }
+      img {
+        max-width: 100%;
+        border-radius: 10px;
+      }
+      .fig-title {
+        font-family: var(--face-ui);
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin: 0 0 0.15rem;
+      }
+      .fig-sub {
+        font-family: var(--face-ui);
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin: 0 0 0.9rem;
+      }
+      figcaption {
+        font-family: var(--face-ui);
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 0.6rem;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.2rem 1.4rem;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem 1.1rem;
+        font-family: var(--face-ui);
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin: 0.8rem 0 0;
+      }
+      .legend i {
+        display: inline-block;
+        width: 0.7em;
+        height: 0.7em;
+        border-radius: 3px;
+        margin-right: 0.4em;
+      }
 
-  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-    gap:.85rem; margin:1.5rem 0}
-  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px;
-    padding:1.05rem 1.15rem; position:relative; overflow:hidden}
-  .card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--s1)}
-  .card:nth-child(2)::before{background:var(--s3)}
-  .card:nth-child(3)::before{background:var(--s2)}
-  .card:nth-child(4)::before{background:var(--s4)}
-  .card .v{font-family:var(--face-ui); font-size:1.7rem; font-weight:700; line-height:1.15;
-    letter-spacing:-.02em}
-  .card .k{font-family:var(--face-ui); font-size:.79rem; color:var(--muted); margin-top:.3rem}
-  .card .d{font-family:var(--face-ui); font-size:.76rem; font-weight:700; margin-top:.35rem}
-  .d.up{color:var(--ok)} .d.down{color:var(--warn)}
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0.85rem;
+        margin: 1.5rem 0;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.05rem 1.15rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--s1);
+      }
+      .card:nth-child(2)::before {
+        background: var(--s3);
+      }
+      .card:nth-child(3)::before {
+        background: var(--s2);
+      }
+      .card:nth-child(4)::before {
+        background: var(--s4);
+      }
+      .card .v {
+        font-family: var(--face-ui);
+        font-size: 1.7rem;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+      .card .k {
+        font-family: var(--face-ui);
+        font-size: 0.79rem;
+        color: var(--muted);
+        margin-top: 0.3rem;
+      }
+      .card .d {
+        font-family: var(--face-ui);
+        font-size: 0.76rem;
+        font-weight: 700;
+        margin-top: 0.35rem;
+      }
+      .d.up {
+        color: var(--ok);
+      }
+      .d.down {
+        color: var(--warn);
+      }
 
-  .barlist{display:flex; flex-direction:column; gap:.6rem; margin:.2rem 0 0}
-  .barlist .row{display:grid; grid-template-columns:8.5rem 1fr auto; align-items:center; gap:.75rem;
-    font-family:var(--face-ui); font-size:.82rem}
-  .barlist .lbl{color:var(--ink); text-align:right; line-height:1.35}
-  .barlist .track{background:var(--grid); border-radius:5px; height:22px; position:relative}
-  .barlist .fill{height:100%; border-radius:5px}
-  .barlist .val{font-variant-numeric:tabular-nums; font-weight:700; color:var(--muted); min-width:3.2rem}
-  .barlist .row:hover .fill{filter:brightness(1.08)}
+      .barlist {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        margin: 0.2rem 0 0;
+      }
+      .barlist .row {
+        display: grid;
+        grid-template-columns: 8.5rem 1fr auto;
+        align-items: center;
+        gap: 0.75rem;
+        font-family: var(--face-ui);
+        font-size: 0.82rem;
+      }
+      .barlist .lbl {
+        color: var(--ink);
+        text-align: right;
+        line-height: 1.35;
+      }
+      .barlist .track {
+        background: var(--grid);
+        border-radius: 5px;
+        height: 22px;
+        position: relative;
+      }
+      .barlist .fill {
+        height: 100%;
+        border-radius: 5px;
+      }
+      .barlist .val {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        color: var(--muted);
+        min-width: 3.2rem;
+      }
+      .barlist .row:hover .fill {
+        filter: brightness(1.08);
+      }
 
-  .compbar{display:flex; gap:2px; height:30px; border-radius:6px; overflow:hidden; margin:.2rem 0 0}
-  .compbar div{position:relative}
-  .compbar span{position:absolute; inset:0; display:grid; place-items:center;
-    font-family:var(--face-ui); font-size:.72rem; font-weight:700; color:#fff;
-    text-shadow:0 1px 2px rgba(0,0,0,.35)}
+      .compbar {
+        display: flex;
+        gap: 2px;
+        height: 30px;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 0.2rem 0 0;
+      }
+      .compbar div {
+        position: relative;
+      }
+      .compbar span {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--face-ui);
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
 
-  .meters{display:flex; flex-direction:column; gap:1rem; margin:.2rem 0 0}
-  .meter .top{display:flex; justify-content:space-between; font-family:var(--face-ui);
-    font-size:.82rem; margin-bottom:.35rem}
-  .meter .top b{font-variant-numeric:tabular-nums}
-  .meter .track{background:var(--grid); border-radius:6px; height:10px; position:relative}
-  .meter .fill{height:100%; border-radius:6px}
-  .meter .goal{position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--ink); opacity:.55}
+      .meters {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin: 0.2rem 0 0;
+      }
+      .meter .top {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--face-ui);
+        font-size: 0.82rem;
+        margin-bottom: 0.35rem;
+      }
+      .meter .top b {
+        font-variant-numeric: tabular-nums;
+      }
+      .meter .track {
+        background: var(--grid);
+        border-radius: 6px;
+        height: 10px;
+        position: relative;
+      }
+      .meter .fill {
+        height: 100%;
+        border-radius: 6px;
+      }
+      .meter .goal {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        width: 2px;
+        background: var(--ink);
+        opacity: 0.55;
+      }
 
-  .timeline{list-style:none; padding:0; margin:1.4rem 0; position:relative}
-  .timeline::before{content:""; position:absolute; left:7px; top:.6rem; bottom:.6rem;
-    width:2px; background:var(--grid)}
-  .timeline li{position:relative; padding-left:2.1rem; margin:0 0 1.15rem}
-  .timeline li::before{content:""; position:absolute; left:1px; top:.62em; width:14px; height:14px;
-    border-radius:50%; background:var(--s1); border:3px solid var(--surface);
-    box-shadow:0 0 0 1px var(--border)}
-  .timeline li:nth-child(2)::before{background:var(--s3)}
-  .timeline li:nth-child(3)::before{background:var(--s2)}
-  .timeline li:nth-child(4)::before{background:var(--s4)}
-  .timeline .when{font-family:var(--face-ui); font-size:.75rem; font-weight:700;
-    letter-spacing:.05em; color:var(--muted); display:block}
-  .timeline .what{font-weight:700}
+      .timeline {
+        list-style: none;
+        padding: 0;
+        margin: 1.4rem 0;
+        position: relative;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 7px;
+        top: 0.6rem;
+        bottom: 0.6rem;
+        width: 2px;
+        background: var(--grid);
+      }
+      .timeline li {
+        position: relative;
+        padding-left: 2.1rem;
+        margin: 0 0 1.15rem;
+      }
+      .timeline li::before {
+        content: "";
+        position: absolute;
+        left: 1px;
+        top: 0.62em;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--s1);
+        border: 3px solid var(--surface);
+        box-shadow: 0 0 0 1px var(--border);
+      }
+      .timeline li:nth-child(2)::before {
+        background: var(--s3);
+      }
+      .timeline li:nth-child(3)::before {
+        background: var(--s2);
+      }
+      .timeline li:nth-child(4)::before {
+        background: var(--s4);
+      }
+      .timeline .when {
+        font-family: var(--face-ui);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        display: block;
+      }
+      .timeline .what {
+        font-weight: 700;
+      }
 
-  .chart{width:100%; height:auto; display:block; overflow:visible}
-  .chart .grid{stroke:var(--grid); stroke-width:1}
-  .chart .axis{stroke:var(--axis); stroke-width:1}
-  .chart text{font-family:var(--face-ui); font-size:12px; fill:var(--muted)}
-  .chart .lbl-in{font-weight:700; fill:var(--ink); font-size:12.5px}
-  .chart .dot{r:4.5; stroke:var(--surface); stroke-width:2}
+      .chart {
+        width: 100%;
+        height: auto;
+        display: block;
+        overflow: visible;
+      }
+      .chart .grid {
+        stroke: var(--grid);
+        stroke-width: 1;
+      }
+      .chart .axis {
+        stroke: var(--axis);
+        stroke-width: 1;
+      }
+      .chart text {
+        font-family: var(--face-ui);
+        font-size: 12px;
+        fill: var(--muted);
+      }
+      .chart .lbl-in {
+        font-weight: 700;
+        fill: var(--ink);
+        font-size: 12.5px;
+      }
+      .chart .dot {
+        r: 4.5;
+        stroke: var(--surface);
+        stroke-width: 2;
+      }
 
-  .spark{width:88px; height:22px; vertical-align:middle}
-  .spark path{fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+      .spark {
+        width: 88px;
+        height: 22px;
+        vertical-align: middle;
+      }
+      .spark path {
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
 
-  footer{margin-top:3.6rem; padding-top:1.3rem; border-top:1px solid var(--border);
-    font-family:var(--face-ui); font-size:.8rem; color:var(--muted)}
+      footer {
+        margin-top: 3.6rem;
+        padding-top: 1.3rem;
+        border-top: 1px solid var(--border);
+        font-family: var(--face-ui);
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
 
-  /* ── QA 卡片（FeedbackMode 問答用，配色／尺寸已定案勿改） ── */
-  .qa-badge{display:inline-flex;align-items:center;justify-content:center;
-    font-size:.82em;min-width:1.52em;height:1.52em;padding:0 .4em;margin:0 .12em 0 .42em;
-    border-radius:.5em;font-weight:700;font-family:ui-monospace,monospace;
-    vertical-align:middle;line-height:1;cursor:pointer;user-select:none;
-    box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .12s,box-shadow .12s}
-  .qa-badge:hover{transform:scale(1.1);box-shadow:0 2px 7px rgba(0,0,0,.28)}
-  .qa-badge.on{filter:brightness(.82);box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
-  .qa-r1{background:#d90429;color:#fff}      .qa-r2{background:#0077b6;color:#fff}
-  .qa-r3{background:#f72585;color:#16161d}   .qa-r4{background:#ff9e00;color:#16161d}
-  .qa-r5{background:#7209b7;color:#fff}      .qa-r6{background:#06d6a0;color:#16161d}
-  .qa-card{display:none;margin:1rem 0 1.5rem;padding:1.05rem 1.25rem;background:var(--surface);
-    border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 22px rgba(43,44,58,.10)}
-  .qa-card.open{display:block;animation:qaIn .18s ease-out}
-  @keyframes qaIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
-  .qa-c1{border-left:3px solid #d90429} .qa-c2{border-left:3px solid #0077b6}
-  .qa-c3{border-left:3px solid #f72585} .qa-c4{border-left:3px solid #ff9e00}
-  .qa-c5{border-left:3px solid #7209b7} .qa-c6{border-left:3px solid #06d6a0}
-  .qa-card .q{font-size:.85rem;font-weight:700;margin:0 0 .6rem}
-  .qa-q1{color:#d90429} .qa-q2{color:#0077b6} .qa-q3{color:#f72585}
-  .qa-q4{color:#ff9e00} .qa-q5{color:#7209b7} .qa-q6{color:#06d6a0}
-  @media (prefers-color-scheme:dark){
-    .qa-card{box-shadow:0 6px 22px rgba(0,0,0,.34)}
-    .qa-r5{background:#9d4edd} .qa-c5{border-left-color:#9d4edd} .qa-q5{color:#9d4edd}
-  }
+      /* ── QA 卡片（FeedbackMode 問答用，配色／尺寸已定案勿改） ── */
+      .qa-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82em;
+        min-width: 1.52em;
+        height: 1.52em;
+        padding: 0 0.4em;
+        margin: 0 0.12em 0 0.42em;
+        border-radius: 0.5em;
+        font-weight: 700;
+        font-family: ui-monospace, monospace;
+        vertical-align: middle;
+        line-height: 1;
+        cursor: pointer;
+        user-select: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .qa-badge:hover {
+        transform: scale(1.1);
+        box-shadow: 0 2px 7px rgba(0, 0, 0, 0.28);
+      }
+      .qa-badge.on {
+        filter: brightness(0.82);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+      }
+      .qa-r1 {
+        background: #d90429;
+        color: #fff;
+      }
+      .qa-r2 {
+        background: #0077b6;
+        color: #fff;
+      }
+      .qa-r3 {
+        background: #f72585;
+        color: #16161d;
+      }
+      .qa-r4 {
+        background: #ff9e00;
+        color: #16161d;
+      }
+      .qa-r5 {
+        background: #7209b7;
+        color: #fff;
+      }
+      .qa-r6 {
+        background: #06d6a0;
+        color: #16161d;
+      }
+      .qa-card {
+        display: none;
+        margin: 1rem 0 1.5rem;
+        padding: 1.05rem 1.25rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 6px 22px rgba(43, 44, 58, 0.1);
+      }
+      .qa-card.open {
+        display: block;
+        animation: qaIn 0.18s ease-out;
+      }
+      @keyframes qaIn {
+        from {
+          opacity: 0;
+          transform: translateY(-5px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .qa-c1 {
+        border-left: 3px solid #d90429;
+      }
+      .qa-c2 {
+        border-left: 3px solid #0077b6;
+      }
+      .qa-c3 {
+        border-left: 3px solid #f72585;
+      }
+      .qa-c4 {
+        border-left: 3px solid #ff9e00;
+      }
+      .qa-c5 {
+        border-left: 3px solid #7209b7;
+      }
+      .qa-c6 {
+        border-left: 3px solid #06d6a0;
+      }
+      .qa-card .q {
+        font-size: 0.85rem;
+        font-weight: 700;
+        margin: 0 0 0.6rem;
+      }
+      .qa-q1 {
+        color: #d90429;
+      }
+      .qa-q2 {
+        color: #0077b6;
+      }
+      .qa-q3 {
+        color: #f72585;
+      }
+      .qa-q4 {
+        color: #ff9e00;
+      }
+      .qa-q5 {
+        color: #7209b7;
+      }
+      .qa-q6 {
+        color: #06d6a0;
+      }
+      @media (prefers-color-scheme: dark) {
+        .qa-card {
+          box-shadow: 0 6px 22px rgba(0, 0, 0, 0.34);
+        }
+        .qa-r5 {
+          background: #9d4edd;
+        }
+        .qa-c5 {
+          border-left-color: #9d4edd;
+        }
+        .qa-q5 {
+          color: #9d4edd;
+        }
+      }
 
-  @media print{
-    .no-print{display:none}
-    body{font-size:11.5pt; background:#fff}
-    main{max-width:100%; padding:0}
-    .bleed{width:100%; left:0}
-    .qa-card{display:block}
-  }
-</style></head>
-<body><main>
-<header><p class="kicker">PR REVIEW LAB · 5–10 分鐘 · 示範資料</p><h1>同一張貼紙，<br>為什麼輸出後跑掉了？</h1><p class="subtitle">Unify editor and export coordinate systems using normalized transforms</p><p class="meta"><span>Swift × 互動空間模型</span><span>完整原圖 → 編輯器 → 輸出</span></p></header>
-<div class="tldr"><p class="label">01 / 操作，然後觀察</p><p>先把旋轉設為 0°，再拖到 45°。橘色是 draft PR 的輸出，青色是正確中心。直接在編輯器內拖曳，或用下方滑桿移動貼紙。</p><button id="reset">重設展示</button> <button id="zero">先看 0°</button> <button id="reveal">揭露 45°</button> <label><input id="bug" type="checkbox" checked> 重現 PR 的旋轉順序錯誤</label></div>
-<div class="panel">
-<div class="cards">
-<label>貼紙旋轉 <output id="angleValue"></output><br><input id="angle" type="range" min="-90" max="90" value="30"></label>
-<label>貼紙縮放 <output id="scaleValue"></output><br><input id="scale" type="range" min="0.5" max="2.5" step=".05" value="1.5"></label>
-<label>Normalized X <output id="nxValue"></output><br><input id="nx" type="range" min="0" max="1" step=".001" value=".578"></label>
-<label>Normalized Y <output id="nyValue"></output><br><input id="ny" type="range" min="0" max="1" step=".001" value=".470"></label>
-</div>
-<p><label>照片顯示 <select id="mode"><option value="fill">Aspect fill</option><option value="fit">Aspect fit</option></select></label> ·
-<label>原圖 crop <select id="crop"><option value="0">完整原圖</option><option value="1">1:1</option><option value="1.3333333333333333">4:3</option><option value="1.7777777777777777">16:9</option></select></label> ·
-<label>編輯器 <select id="device"><option value="390">390 × 600 pt</option><option value="430">430 × 600 pt</option><option value="600">600 × 600 pt</option></select></label> ·
-<label>輸出 <select id="size"><option>2048</option><option>1024</option><option>4096</option></select> px 正方形</label></p>
-<p><label>照片旋轉 <input id="imageAngle" type="range" min="-45" max="45" value="0"> <output id="imageAngleValue"></output></label>
-<label>照片 zoom <input id="zoom" type="range" min="1" max="2" step=".05" value="1"> <output id="zoomValue"></output></label></p>
-</div>
-<figure class="bleed panel"><canvas id="scene" width="1100" height="510" style="width:100%;height:auto;touch-action:none" aria-label="完整原圖、編輯器與輸出畫布；可拖曳編輯器上的貼紙">請使用支援 Canvas 的瀏覽器；下方表格提供座標文字。</canvas><figcaption>靛紫：完整原圖 · 橘：crop 範圍／錯誤輸出 · 青：正確貼紙 · 粉：canvas 邊界 · 紫：normalized 網格。照片是程式繪製的測試圖。灰色區域代表裁切或留白。</figcaption></figure>
-<p id="delta" class="warn" aria-live="polite"></p>
-<div class="note"><p>Normalized 永遠相對於 <strong>EXIF 校正後的完整原圖 4032 × 3024 px</strong>。Crop 是其中一個矩形；改 crop 不會改寫貼紙儲存值。這裡不執行 EXIF 解碼，輸入必須先轉正。</p></div>
-<h2>02 / 跟著一個點穿過五個空間</h2>
-<p>原點皆在左上，x 向右、y 向下。Screen 在這裡指瀏覽器 viewport 的 CSS pixels（clientX/clientY），不是實體螢幕像素。表格追蹤貼紙中心，捲動與視窗縮放會更新 Screen。</p>
-<div class="table-wrap"><table><thead><tr><th>空間</th><th>中心座標</th><th>實際計算</th></tr></thead><tbody id="coords"></tbody></table></div>
-<p id="cropText"></p>
-<h2>03 / 逐步套用 transform</h2>
-<p>採用 column vectors：<code>M = T(canvasCenter) × R(imageAngle) × S(fitScale × zoom) × T(−cropCenter)</code>，點從最右邊開始套用。Crop 已在原圖選定；最後在目標畫布 clip，不是另一個矩陣。</p>
-<p><button id="prev">← 上一步</button> <button id="play">播放</button> <button id="next">下一步 →</button> <output id="stepTitle"></output></p>
-<figure class="panel"><canvas id="steps" width="780" height="330" style="width:100%;height:auto" aria-label="每一步的座標軸、crop 和貼紙位置"></canvas><figcaption>每步自動調整檢視範圍以容納幾何；右下角標尺顯示該步座標單位。矩陣與數字保留真實單位。</figcaption></figure>
-<pre id="matrix"></pre><pre id="code"></pre>
-<h2>04 / 同樣兩個動作，交換順序呢？</h2>
-<p><code>Translate → Rotate = R × T</code>；<code>Rotate → Translate = T × R</code>。以原點為起點，平移 (100, 60)，使用同一個貼紙角度。青色軌跡固定中心，橘色軌跡繞原點。</p>
-<button id="animateOrder">播放 0° → 90°</button>
-<figure class="panel"><canvas id="order" width="780" height="290" style="width:100%;height:auto" aria-label="平移與旋轉順序對照"></canvas></figure>
-<details><summary>05 / Reviewer 的答案與缺少的 tests（最後再打開）</summary>
-<div class="warn"><p>Draft renderer 先建立 R，再串接 T，得到 R × T × S。原點會先被移到 center，再繞畫布原點旋轉，因此中心也轉走了。正確是 T × R × S：貼紙先在自己的局部原點旋轉，再移到目的地。</p></div>
-<pre><code>// Draft：center 也被旋轉
+      @media print {
+        .no-print {
+          display: none;
+        }
+        body {
+          font-size: 11.5pt;
+          background: #fff;
+        }
+        main {
+          max-width: 100%;
+          padding: 0;
+        }
+        .bleed {
+          width: 100%;
+          left: 0;
+        }
+        .qa-card {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">PR REVIEW LAB · 5–10 分鐘 · 示範資料</p>
+        <h1>同一張貼紙，<br />為什麼輸出後跑掉了？</h1>
+        <p class="subtitle">
+          Unify editor and export coordinate systems using normalized transforms
+        </p>
+        <p class="meta">
+          <span>Swift × 互動空間模型</span><span>完整原圖 → 編輯器 → 輸出</span>
+        </p>
+      </header>
+      <div class="tldr">
+        <p class="label">01 / 操作，然後觀察</p>
+        <p>
+          先把旋轉設為 0°，再拖到 45°。橘色是 draft PR
+          的輸出，青色是正確中心。直接在編輯器內拖曳，或用下方滑桿移動貼紙。
+        </p>
+        <button id="reset">重設展示</button> <button id="zero">先看 0°</button>
+        <button id="reveal">揭露 45°</button>
+        <label
+          ><input id="bug" type="checkbox" checked /> 重現 PR
+          的旋轉順序錯誤</label
+        >
+      </div>
+      <div class="panel">
+        <div class="cards">
+          <label
+            >貼紙旋轉 <output id="angleValue"></output><br /><input
+              id="angle"
+              type="range"
+              min="-90"
+              max="90"
+              value="30"
+          /></label>
+          <label
+            >貼紙縮放 <output id="scaleValue"></output><br /><input
+              id="scale"
+              type="range"
+              min="0.5"
+              max="2.5"
+              step=".05"
+              value="1.5"
+          /></label>
+          <label
+            >Normalized X <output id="nxValue"></output><br /><input
+              id="nx"
+              type="range"
+              min="0"
+              max="1"
+              step=".001"
+              value=".578"
+          /></label>
+          <label
+            >Normalized Y <output id="nyValue"></output><br /><input
+              id="ny"
+              type="range"
+              min="0"
+              max="1"
+              step=".001"
+              value=".470"
+          /></label>
+        </div>
+        <p>
+          <label
+            >照片顯示
+            <select id="mode">
+              <option value="fill">Aspect fill</option>
+              <option value="fit">Aspect fit</option>
+            </select></label
+          >
+          ·
+          <label
+            >原圖 crop
+            <select id="crop">
+              <option value="0">完整原圖</option>
+              <option value="1">1:1</option>
+              <option value="1.3333333333333333">4:3</option>
+              <option value="1.7777777777777777">16:9</option>
+            </select></label
+          >
+          ·
+          <label
+            >編輯器
+            <select id="device">
+              <option value="390">390 × 600 pt</option>
+              <option value="430">430 × 600 pt</option>
+              <option value="600">600 × 600 pt</option>
+            </select></label
+          >
+          ·
+          <label
+            >輸出
+            <select id="size">
+              <option>2048</option>
+              <option>1024</option>
+              <option>4096</option>
+            </select>
+            px 正方形</label
+          >
+        </p>
+        <p>
+          <label
+            >照片旋轉
+            <input id="imageAngle" type="range" min="-45" max="45" value="0" />
+            <output id="imageAngleValue"></output
+          ></label>
+          <label
+            >照片 zoom
+            <input
+              id="zoom"
+              type="range"
+              min="1"
+              max="2"
+              step=".05"
+              value="1" />
+            <output id="zoomValue"></output
+          ></label>
+        </p>
+      </div>
+      <figure class="bleed panel">
+        <canvas
+          id="scene"
+          width="1100"
+          height="510"
+          style="width: 100%; height: auto; touch-action: none"
+          aria-label="完整原圖、編輯器與輸出畫布；可拖曳編輯器上的貼紙"
+          >請使用支援 Canvas 的瀏覽器；下方表格提供座標文字。</canvas
+        >
+        <figcaption>
+          靛紫：完整原圖 · 橘：crop 範圍／錯誤輸出 · 青：正確貼紙 · 粉：canvas
+          邊界 · 紫：normalized
+          網格。照片是程式繪製的測試圖。灰色區域代表裁切或留白。
+        </figcaption>
+      </figure>
+      <p id="delta" class="warn" aria-live="polite"></p>
+      <div class="note">
+        <p>
+          Normalized 永遠相對於
+          <strong>EXIF 校正後的完整原圖 4032 × 3024 px</strong>。Crop
+          是其中一個矩形；改 crop 不會改寫貼紙儲存值。這裡不執行 EXIF
+          解碼，輸入必須先轉正。
+        </p>
+      </div>
+      <h2>02 / 跟著一個點穿過五個空間</h2>
+      <p>
+        原點皆在左上，x 向右、y 向下。Screen 在這裡指瀏覽器 viewport 的 CSS
+        pixels（clientX/clientY），不是實體螢幕像素。表格追蹤貼紙中心，捲動與視窗縮放會更新
+        Screen。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>空間</th>
+              <th>中心座標</th>
+              <th>實際計算</th>
+            </tr>
+          </thead>
+          <tbody id="coords"></tbody>
+        </table>
+      </div>
+      <p id="cropText"></p>
+      <h2>03 / 逐步套用 transform</h2>
+      <p>
+        採用 column vectors：<code
+          >M = T(canvasCenter) × R(imageAngle) × S(fitScale × zoom) ×
+          T(−cropCenter)</code
+        >，點從最右邊開始套用。Crop 已在原圖選定；最後在目標畫布
+        clip，不是另一個矩陣。
+      </p>
+      <p>
+        <button id="prev">← 上一步</button> <button id="play">播放</button>
+        <button id="next">下一步 →</button> <output id="stepTitle"></output>
+      </p>
+      <figure class="panel">
+        <canvas
+          id="steps"
+          width="780"
+          height="330"
+          style="width: 100%; height: auto"
+          aria-label="每一步的座標軸、crop 和貼紙位置"
+        ></canvas>
+        <figcaption>
+          每步自動調整檢視範圍以容納幾何；右下角標尺顯示該步座標單位。矩陣與數字保留真實單位。
+        </figcaption>
+      </figure>
+      <pre id="matrix"></pre>
+      <pre id="code"></pre>
+      <h2>04 / 同樣兩個動作，交換順序呢？</h2>
+      <p>
+        <code>Translate → Rotate = R × T</code>；<code
+          >Rotate → Translate = T × R</code
+        >。以原點為起點，平移 (100,
+        60)，使用同一個貼紙角度。青色軌跡固定中心，橘色軌跡繞原點。
+      </p>
+      <button id="animateOrder">播放 0° → 90°</button>
+      <figure class="panel">
+        <canvas
+          id="order"
+          width="780"
+          height="290"
+          style="width: 100%; height: auto"
+          aria-label="平移與旋轉順序對照"
+        ></canvas>
+      </figure>
+      <details>
+        <summary>05 / Reviewer 的答案與缺少的 tests（最後再打開）</summary>
+        <div class="warn">
+          <p>
+            Draft renderer 先建立 R，再串接 T，得到 R × T × S。原點會先被移到
+            center，再繞畫布原點旋轉，因此中心也轉走了。正確是 T × R ×
+            S：貼紙先在自己的局部原點旋轉，再移到目的地。
+          </p>
+        </div>
+        <pre><code>// Draft：center 也被旋轉
 CGAffineTransform(rotationAngle: state.rotation)
     .translatedBy(x: center.x, y: center.y)
 
 // Correct：center 固定
 CGAffineTransform(translationX: center.x, y: center.y)
     .rotated(by: state.rotation)</code></pre>
-<p>請測「任何旋轉角度，貼紙 local origin 都落在目標 center」。只有 rotation = 0，R = I，兩種順序完全相同。</p>
-<ul><li>45°、90°、負角度：中心不變，四角符合預期。</li><li>不同 device、fit/fill、偏移 crop、照片旋轉與 zoom：image → canvas → image round trip。</li><li>輸出解析度倍增：中心與貼紙尺寸等比例倍增。</li><li>輸入邊界：零尺寸、非法 crop、無限值；EXIF 應由解碼層做八種 orientation 的整合測試。</li></ul>
-<p>執行 <code>REVEAL_BUG=1 swift test</code> 開啟刻意未納入預設驗證的回歸測試，應該會失敗。HTML 使用 JavaScript 參考模型；Swift tests 才驗證實際 PR。</p>
-</details>
-<blockquote>Code 告訴我們座標怎麼算；視覺化讓我們看見座標算完後，世界發生了什麼。</blockquote>
-<footer>本機教學 demo · Ctrl+Shift+F 開啟 Feedback Mode，Esc 離開 · 所有數值均為示範資料</footer>
-</main><script src="math.js"></script><script src="app.js"></script><script src="dev-feedback.js"></script></body></html>
+        <p>
+          請測「任何旋轉角度，貼紙 local origin 都落在目標 center」。只有
+          rotation = 0，R = I，兩種順序完全相同。
+        </p>
+        <ul>
+          <li>45°、90°、負角度：中心不變，四角符合預期。</li>
+          <li>
+            不同 device、fit/fill、偏移 crop、照片旋轉與 zoom：image → canvas →
+            image round trip。
+          </li>
+          <li>輸出解析度倍增：中心與貼紙尺寸等比例倍增。</li>
+          <li>
+            輸入邊界：零尺寸、非法 crop、無限值；EXIF 應由解碼層做八種
+            orientation 的整合測試。
+          </li>
+        </ul>
+        <p>
+          執行
+          <code>REVEAL_BUG=1 swift test</code>
+          開啟刻意未納入預設驗證的回歸測試，應該會失敗。HTML 使用 JavaScript
+          參考模型；Swift tests 才驗證實際 PR。
+        </p>
+      </details>
+      <blockquote>
+        Code 告訴我們座標怎麼算；視覺化讓我們看見座標算完後，世界發生了什麼。
+      </blockquote>
+      <footer>
+        本機教學 demo · Ctrl+Shift+F 開啟 Feedback Mode，Esc 離開 ·
+        所有數值均為示範資料
+      </footer>
+    </main>
+    <script src="math.js"></script>
+    <script src="app.js"></script>
+    <script src="dev-feedback.js"></script>
+  </body>
+</html>
