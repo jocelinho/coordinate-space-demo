@@ -1,0 +1,12 @@
+name: Coordinate model
+on: [push, pull_request]
+jobs:
+  geometry:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: swift test
+      - run: node --test demo/math.test.cjs

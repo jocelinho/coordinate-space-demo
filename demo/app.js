@@ -20,7 +20,7 @@ function target(c,x,y,w,h,targetW,targetH,m,bug,label,p,width,angle){
   const d=G.mul(G.T(x,y),G.S(w/targetW)),mapped=G.point(m,p),scale=Math.hypot(m[0],m[1]);
   c.fillStyle='#26273a';c.font='16px sans-serif';c.fillText(label,x,y-18);
   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle='#eef0f4';c.fillRect(x,y,w,h);
-  c.save();apply(c,G.mul(d,m));photo(c);c.restore();
+  c.save();apply(c,G.mul(d,m));c.beginPath();c.rect(current.c.x,current.c.y,current.c.w,current.c.h);c.clip();photo(c);c.restore();
   // Editor uses correct placement. Draft export rotates the target-space center.
   const correct=G.mul(d,G.sticker(mapped,width*scale,angle+Math.atan2(m[1],m[0])));
   sticker(c,correct,colors.good);

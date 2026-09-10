@@ -4,6 +4,8 @@ A small Swift PR-review exercise with an offline HTML spatial debugger. All imag
 
 Open `demo/index.html` directly in Chrome. No server, dependencies or network required. Run the Swift suite on macOS with `swift test` and the visualization math checks with `node --test demo/math.test.cjs`.
 
+If your selected developer directory is Command Line Tools and XCTest is unavailable, use `env DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`. For the reveal use `env DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer REVEAL_BUG=1 swift test`.
+
 ## Review exercise
 
 `main` preserves screen-coordinate storage. The `normalized-transforms` draft PR introduces normalized persistence and a shared image/editor/export pipeline in eight Swift files. It intentionally contains one rotation-order defect for a teaching exercise. Do not merge or use in production. The initially green suite tests zero sticker rotation and deliberately misses the invariant needed to expose the defect.
@@ -19,6 +21,7 @@ The HTML is a mathematical reference and defect reproduction, not a Swift runtim
 - Editor and export share crop, image rotation, zoom and content mode, but derive their own target transforms. Different target aspect ratios can reveal different regions under fill. To export precisely the same visible composition, use matching target aspect ratios.
 - Sticker width is normalized by full image width; sticker height derives from the sticker asset aspect ratio. Scaling both dimensions independently by image dimensions would distort stickers.
 - Raster renderer draws into a caller-provided, top-left/y-down CGContext; configure the pixel bitmap and UIKit/AppKit context orientation at the integration boundary.
+- The photo is clipped to its selected crop. Stickers are separate collage layers and are clipped to the final canvas, so they may extend beyond the photo into letterboxing.
 
 ## 7-minute walkthrough
 
