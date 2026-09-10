@@ -1,10 +1,12 @@
-import Foundation
 import CoreGraphics
+import Foundation
 
 public enum CollageRenderer {
     /// Maps sticker-local units (width 1, centered at zero) to output pixels.
-    public static func stickerMatrix(_ state: StickerTransform,
-                                     mapper: CoordinateMapper) -> CGAffineTransform {
+    public static func stickerMatrix(
+        _ state: StickerTransform,
+        mapper: CoordinateMapper
+    ) -> CGAffineTransform {
         let center = mapper.targetPoint(state.center)
         let width = state.imageWidth(in: mapper.image.imageSize) * mapper.pixelsPerImagePixel
         let rotation = state.rotation + mapper.image.rotation
@@ -15,10 +17,12 @@ public enum CollageRenderer {
 
     /// The caller supplies a pixel-sized, top-left / y-down context.
     /// Closures draw decoded upright image pixels and centered local stickers.
-    public static func render(in context: CGContext, mapper: CoordinateMapper,
-                              stickers: [StickerTransform],
-                              drawImage: (CGContext) -> Void,
-                              drawSticker: (CGContext, StickerTransform, CGRect) -> Void) {
+    public static func render(
+        in context: CGContext, mapper: CoordinateMapper,
+        stickers: [StickerTransform],
+        drawImage: (CGContext) -> Void,
+        drawSticker: (CGContext, StickerTransform, CGRect) -> Void
+    ) {
         context.saveGState()
         defer { context.restoreGState() }
         context.clip(to: CGRect(origin: .zero, size: mapper.targetSize))

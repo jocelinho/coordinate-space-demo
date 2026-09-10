@@ -13,16 +13,19 @@ public enum CropCalculator {
         precondition(ratio.isFinite && ratio > 0)
         let width = min(imageSize.width, imageSize.height * ratio)
         let height = width / ratio
-        return CGRect(x: (imageSize.width - width) / 2,
-                      y: (imageSize.height - height) / 2,
-                      width: width, height: height)
+        return CGRect(
+            x: (imageSize.width - width) / 2,
+            y: (imageSize.height - height) / 2,
+            width: width, height: height)
     }
 
     /// Bounding box after rotating the crop about its center.
     public static func rotatedBounds(_ size: CGSize, radians: CGFloat) -> CGSize {
-        let c = abs(cos(radians)), s = abs(sin(radians))
-        return CGSize(width: c * size.width + s * size.height,
-                      height: s * size.width + c * size.height)
+        let c = abs(cos(radians))
+        let s = abs(sin(radians))
+        return CGSize(
+            width: c * size.width + s * size.height,
+            height: s * size.width + c * size.height)
     }
 
     public static func scale(content: CGSize, target: CGSize, mode: ContentMode) -> CGFloat {

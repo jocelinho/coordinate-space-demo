@@ -1,5 +1,5 @@
-import Foundation
 import CoreGraphics
+import Foundation
 
 public struct CoordinateMapper {
     public let image: ImageTransform

@@ -10,9 +10,11 @@ public struct StickerTransform: Codable {
     /// Radians in a top-left / y-down coordinate system (clockwise positive).
     public var rotation: CGFloat
 
-    public init(center: NormalizedPoint, normalizedWidth: CGFloat = 0.12,
-                assetAspectRatio: CGFloat = 10.0 / 7.0,
-                scale: CGFloat = 1, rotation: CGFloat = 0) {
+    public init(
+        center: NormalizedPoint, normalizedWidth: CGFloat = 0.12,
+        assetAspectRatio: CGFloat = 10.0 / 7.0,
+        scale: CGFloat = 1, rotation: CGFloat = 0
+    ) {
         precondition(normalizedWidth.isFinite && normalizedWidth > 0)
         precondition(assetAspectRatio.isFinite && assetAspectRatio > 0)
         precondition(scale.isFinite && scale > 0 && rotation.isFinite)

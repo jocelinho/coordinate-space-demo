@@ -1,5 +1,5 @@
-import Foundation
 import CoreGraphics
+import Foundation
 
 /// Input pixels must already have EXIF orientation baked in by the decoder.
 /// The crop belongs to that upright image and is independent of the target.
@@ -10,9 +10,11 @@ public struct ImageTransform {
     public let zoom: CGFloat
     public let mode: ContentMode
 
-    public init(imageSize: CGSize, crop: CGRect? = nil,
-                rotation: CGFloat = 0, zoom: CGFloat = 1,
-                mode: ContentMode = .fill) {
+    public init(
+        imageSize: CGSize, crop: CGRect? = nil,
+        rotation: CGFloat = 0, zoom: CGFloat = 1,
+        mode: ContentMode = .fill
+    ) {
         precondition(imageSize.width.isFinite && imageSize.height.isFinite)
         precondition(imageSize.width > 0 && imageSize.height > 0)
         precondition(rotation.isFinite && zoom.isFinite && zoom > 0)

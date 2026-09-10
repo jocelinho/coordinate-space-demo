@@ -1,19 +1,26 @@
 import XCTest
+
 @testable import CollageCore
 
 final class CoordinateMapperTests: XCTestCase {
     private let imageSize = CGSize(width: 4032, height: 3024)
 
-    private func mapper(_ width: CGFloat = 2048, height: CGFloat = 2048,
-                        crop: CGRect? = nil, rotation: CGFloat = 0,
-                        mode: ContentMode = .fill) -> CoordinateMapper {
-        CoordinateMapper(image: ImageTransform(imageSize: imageSize, crop: crop,
-                                               rotation: rotation, mode: mode),
-                         targetSize: CGSize(width: width, height: height))
+    private func mapper(
+        _ width: CGFloat = 2048, height: CGFloat = 2048,
+        crop: CGRect? = nil, rotation: CGFloat = 0,
+        mode: ContentMode = .fill
+    ) -> CoordinateMapper {
+        CoordinateMapper(
+            image: ImageTransform(
+                imageSize: imageSize, crop: crop,
+                rotation: rotation, mode: mode),
+            targetSize: CGSize(width: width, height: height))
     }
 
-    private func assertPoint(_ actual: CGPoint, _ expected: CGPoint,
-                             file: StaticString = #filePath, line: UInt = #line) {
+    private func assertPoint(
+        _ actual: CGPoint, _ expected: CGPoint,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
         XCTAssertEqual(actual.x, expected.x, accuracy: 0.00001, file: file, line: line)
         XCTAssertEqual(actual.y, expected.y, accuracy: 0.00001, file: file, line: line)
     }
@@ -31,8 +38,9 @@ final class CoordinateMapperTests: XCTestCase {
         for width: CGFloat in [390, 430, 600] {
             for mode: ContentMode in [.fit, .fill] {
                 for rotation: CGFloat in [0, .pi / 6, -.pi / 2] {
-                    let target = mapper(width, height: 600, crop: crop,
-                                        rotation: rotation, mode: mode)
+                    let target = mapper(
+                        width, height: 600, crop: crop,
+                        rotation: rotation, mode: mode)
                     let actual = target.normalizedPoint(target.targetPoint(original))
                     XCTAssertEqual(actual.x, original.x, accuracy: 0.00001)
                     XCTAssertEqual(actual.y, original.y, accuracy: 0.00001)
@@ -72,7 +80,8 @@ final class CoordinateMapperTests: XCTestCase {
         }
         let target = mapper()
         for angle: CGFloat in [.pi / 4, .pi / 2, -.pi / 6] {
-            let state = StickerTransform(center: NormalizedPoint(x: 0.578, y: 0.470), rotation: angle)
+            let state = StickerTransform(
+                center: NormalizedPoint(x: 0.578, y: 0.470), rotation: angle)
             let actual = CGPoint.zero.applying(CollageRenderer.stickerMatrix(state, mapper: target))
             assertPoint(actual, target.targetPoint(state.center))
         }
