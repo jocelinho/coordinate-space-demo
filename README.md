@@ -10,7 +10,7 @@ If your selected developer directory is Command Line Tools and XCTest is unavail
 
 `main` preserves screen-coordinate storage. The `normalized-transforms` draft PR introduces normalized persistence and a shared image/editor/export pipeline in eight Swift files. It intentionally contains one rotation-order defect for a teaching exercise. Do not merge or use in production. The initially green suite tests zero sticker rotation and deliberately misses the invariant needed to expose the defect.
 
-The HTML is a mathematical reference and defect reproduction, not a Swift runtime bridge. Its orange marker follows the draft renderer, and its teal marker follows the corrected matrix. The Swift regression can be enabled using `REVEAL_BUG=1 swift test` on the PR branch. That command is expected to fail.
+The HTML is a mathematical reference and defect reproduction, not a Swift runtime bridge. The editor shows the editable composition; export renders only the draft PR's output, with no corrected overlay or explanatory hints. The Swift regression can be enabled using `REVEAL_BUG=1 swift test` on the PR branch. That command is expected to fail.
 
 ## Coordinate contract
 
@@ -23,16 +23,13 @@ The HTML is a mathematical reference and defect reproduction, not a Swift runtim
 - Raster renderer draws into a caller-provided, top-left/y-down CGContext; configure the pixel bitmap and UIKit/AppKit context orientation at the integration boundary.
 - The photo is clipped to its selected crop. Stickers are separate collage layers and are clipped to the final canvas, so they may extend beyond the photo into letterboxing.
 
-## 7-minute walkthrough
+## Reviewer workflow
 
-1. **0:00–1:00** Open the draft PR. Ask: “每一行都看得懂，但旋轉到底繞哪裡？” Show the green zero-rotation test.
-2. **1:00–2:30** Open HTML, use rotation 0°, then 45°. The draft sticker center orbits the canvas origin. Toggle the corrected pipeline.
-3. **2:30–4:00** Change fit/fill and crop. Inspect full-image coordinates beside crop coordinates. Drag the editor sticker or use normalized sliders.
-4. **4:00–5:00** Play the transform steps. Read the current matrix and the computed point. Explain that code chaining and point application order need an explicit convention.
-5. **5:00–6:00** Compare translate→rotate against rotate→translate. Show the center trajectory; T×R ≠ R×T.
-6. **6:00–7:00** Reveal the test checklist, then run `REVEAL_BUG=1 swift test`. Ask AI to review `CollageRenderer.swift` against this model.
+Open the HTML, drag the sticker, adjust rotation and scale, then click **輸出預覽**. The exported image is a snapshot: subsequent edits require another export. **下載 PNG** saves that exact snapshot at the selected resolution.
 
-For a 5-minute demo skip step playback; for 10 minutes add Feedback Mode and ask for one visual improvement live.
+Additional canvas, fit/fill, crop, photo rotation/zoom, and export resolution options are collapsed under **畫布設定**. Arrow keys move the sticker when the editor canvas is focused; Shift moves ten points at a time. Reset returns to zero sticker rotation and clears the export.
+
+The UI contains no coordinate tables, transform lessons, corrected output, bug labels, or answer reveal. Review the resulting behavior as you would an ordinary editor.
 
 ## Feedback
 
